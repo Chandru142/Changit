@@ -6,9 +6,7 @@ import json
 from datetime import datetime, timedelta
 from fyers_apiv3 import fyersModel
 from fyers_apiv3.FyersWebsocket import data_ws
-from keep_alive import keep_alive
 
-keep_alive()
 
 # Convert UTC to IST
 def get_ist_now():
