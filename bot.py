@@ -64,7 +64,7 @@ def get_last_trading_day():
             result = fyers.history(data)
             if result.get("candles"):
                 return date_str
-        except:
+    except:
             pass
         prev -= timedelta(days=1)
 
