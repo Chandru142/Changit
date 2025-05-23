@@ -49,7 +49,7 @@ def get_last_trading_day():
     for _ in range(7):  # avoid infinite loop
         if prev.weekday() < 5:
             return prev.date()
-        prev -= timedelta(days=1)
+    prev -= timedelta(days=1)
     raise ValueError("Couldn't find a valid trading day within 7 days.")
     
     try:
@@ -66,7 +66,7 @@ def get_last_trading_day():
                 return date_str
     except:
             pass
-        prev -= timedelta(days=1)
+    prev -= timedelta(days=1)
 
 previous_day = get_last_trading_day()
 print(f"Previous trading day: {previous_day}")
