@@ -52,7 +52,7 @@ def get_last_trading_day():
         prev -= timedelta(days=1)
     raise ValueError("Couldn't find a valid trading day within 7 days.")
     
-        try:
+    try:
             data = {
                 "symbol": stocks[0],
                 "resolution": "D",
