@@ -3,14 +3,14 @@ import time
 import threading
 import requests
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, timedelta
 from fyers_apiv3 import fyersModel
 from fyers_apiv3.FyersWebsocket import data_ws
 
 
-# Convert UTC to IST
 def get_ist_now():
-    return datetime.utcnow() + timedelta(hours=5, minutes=30)
+    return datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
+
 
 # Load configuration from config.json
 try:
@@ -44,12 +44,14 @@ while True:
     print(f"Waiting for market to open... Current IST: {ist.strftime('%H:%M')}")
     time.sleep(60)
 
-# Get last trading day
 def get_last_trading_day():
-    current = get_ist_now()
-    prev = current - timedelta(days=1)
-    while True:
-        date_str = prev.strftime("%Y-%m-%d")
+    prev = get_ist_now()
+    for _ in range(7):  # avoid infinite loop
+        if prev.weekday() < 5:
+            return prev.date()
+        prev -= timedelta(days=1)
+    raise ValueError("Couldn't find a valid trading day within 7 days.")
+    
         try:
             data = {
                 "symbol": stocks[0],
