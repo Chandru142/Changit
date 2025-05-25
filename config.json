@@ -1,6 +1,29 @@
 {
   "stocks": {
-    "NSE:SUZLON-EQ":2,
-    "NSE:IDBI-EQ": 1
+    "NSE:PIIND-EQ": 10,
+    "NSE:NTPC-EQ": 10,
+    "NSE:YESBANK-EQ": 10,
+    "NSE:COALINDIA-EQ": 10,
+    "NSE:HDFCAMC-EQ": 10,
+    "NSE:IRCTC-EQ": 10,
+    "NSE:MARICO-EQ": 10,
+    "NSE:CANBK-EQ": 10,
+    "NSE:GRANULES-EQ": 10,
+    "NSE:INDIANB-EQ": 10,
+    "NSE:IDEA-EQ": 10,
+    "NSE:INDHOTEL-EQ": 10,
+    "NSE:TATAMOTORS-EQ": 10,
+    "NSE:IEX-EQ": 10,
+    "NSE:DLF-EQ": 10,
+    "NSE:ATGL-EQ": 10,
+    "NSE:MARUTI-EQ": 10,
+    "NSE:CAMS-EQ": 10,
+    "NSE:CGPOWER-EQ": 10,
+    "NSE:M&MFIN-EQ": 10,
+    "NSE:EXIDEIND-EQ": 10,
+    "NSE:DEEPAKNTR-EQ": 10,
+    "NSE:BANDHANBNK-EQ": 10,
+    "NSE:PNBHOUSING-EQ": 10,
+    "NSE:ALKEM-EQ": 10
   }
 }
