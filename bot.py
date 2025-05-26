@@ -194,6 +194,8 @@ def manage_trades():
         ltp = l["latest_ltp"]
         if l["done_trading"] or ltp is None:
             continue
+            print(f"{s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']} | Traded: {l['traded']}")
+
 
         # TRAILING STOP EXIT
         if l["traded"] and l["position"] == "long" and ltp < l["trailing_stop"]:
@@ -222,6 +224,7 @@ def manage_trades():
         if not l["traded"] and calculate_total_pl() >= -daily_loss_limit:
             buffer = 0.2
             print(f"Checking entry: {s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']}")
+print(f"Evaluating entry for {s} | LTP: {ltp} > High+Buffer: {l['high'] + buffer}?")
 
             if ltp > l["high"] + buffer:
                 order_id = place_trade(s, 1)
@@ -260,6 +263,7 @@ def manage_trades():
                 if new_sl > l["trailing_stop"]:
                     l["trailing_stop"] = new_sl
                     print(f"{s} Trailing SL (long) moved to ₹{l['trailing_stop']:.2f}")
+print(f"Managing trailing stop for {s} | Current SL: {l['trailing_stop']}")
 
             elif l["position"] == "short":
                 moved = l["entry_price"] - ltp
