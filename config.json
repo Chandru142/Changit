@@ -1,22 +1,6 @@
 {
   "stocks": {
-    "NSE:NTPC-EQ": 1,
-    "NSE:YESBANK-EQ": 20,
-    "NSE:COALINDIA-EQ": 1,
-    "NSE:IRCTC-EQ": 1,
-    "NSE:MARICO-EQ": 1,
-    "NSE:CANBK-EQ": 5,
-    "NSE:GRANULES-EQ": 1,
-    "NSE:INDIANB-EQ": 1,
-    "NSE:INDHOTEL-EQ": 1,
-    "NSE:TATAMOTORS-EQ": 1,
-    "NSE:IEX-EQ": 1,
-    "NSE:DLF-EQ": 1,
-    "NSE:ATGL-EQ": 1,
-    "NSE:CGPOWER-EQ": 1,
-    "NSE:M&MFIN-EQ": 1,
-    "NSE:EXIDEIND-EQ": 1,
-    "NSE:BANDHANBNK-EQ": 1,
-    "NSE:PNBHOUSING-EQ": 1
+    "NSE:SUZLON-EQ": 1,
+    "NSE:IDBI-EQ": 1
   }
 }
