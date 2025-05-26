@@ -103,7 +103,7 @@ for symbol in stocks:
         print(f"{symbol} data error: {e}")
         levels[symbol] = None
 
-stocks = [s for s in stocks if levels[s] is not None]
+stocks = [s for s in stocks if levels.get(s) is not None]
 
 def on_connect():
     print("WebSocket Connected")
