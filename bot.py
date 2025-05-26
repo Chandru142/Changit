@@ -31,7 +31,7 @@ fyers = fyersModel.FyersModel(client_id=client_id, token=access_token, is_async=
 print("FYERS client initialized.")
 
 trail_amount = 1
-total_funds = 4190
+total_funds = 110
 daily_loss_limit = 0.05 * total_funds
 levels = {}
 total_realized_pl = 0
