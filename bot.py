@@ -45,12 +45,13 @@ while True:
     time.sleep(60)
 
 def get_last_trading_day():
-    prev = get_ist_now()
+    prev = get_ist_now().date() - timedelta(days=1)
     for _ in range(7):  # avoid infinite loop
-        if prev.weekday() < 5:
-            return prev.date()
-    prev -= timedelta(days=1)
+        if prev.weekday() < 5:  # Weekday check: Mon-Fri are 0–4
+            return prev
+        prev -= timedelta(days=1)
     raise ValueError("Couldn't find a valid trading day within 7 days.")
+
     
     try:
             data = {
