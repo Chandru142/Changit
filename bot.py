@@ -256,23 +256,23 @@ if not l["traded"] and calculate_total_pl() >= -daily_loss_limit:
 
 
         # ADVANCED TRAILING SL
-        elif l["traded"]:
-            if l["position"] == "long":
-                moved = ltp - l["entry_price"]
-                base = l["stop_loss"]
-                new_sl = base + moved
-                if new_sl > l["trailing_stop"]:
-                    l["trailing_stop"] = new_sl
-                    print(f"{s} Trailing SL (long) moved to ₹{l['trailing_stop']:.2f}")
-print(f"Managing trailing stop for {s} | Current SL: {l['trailing_stop']}")
+           elif l["traded"]:
+        if l["position"] == "long":
+            moved = ltp - l["entry_price"]
+            base = l["stop_loss"]
+            new_sl = base + moved
+            if new_sl > l["trailing_stop"]:
+                l["trailing_stop"] = new_sl
+                print(f"{s} Trailing SL (long) moved to ₹{l['trailing_stop']:.2f}")
 
-            elif l["position"] == "short":
-                moved = l["entry_price"] - ltp
-                base = l["stop_loss"]
-                new_sl = base - moved
-                if new_sl < l["trailing_stop"]:
-                    l["trailing_stop"] = new_sl
-                    print(f"{s} Trailing SL (short) moved to ₹{l['trailing_stop']:.2f}")
+        elif l["position"] == "short":
+            moved = l["entry_price"] - ltp
+            base = l["stop_loss"]
+            new_sl = base - moved
+            if new_sl < l["trailing_stop"]:
+                l["trailing_stop"] = new_sl
+                print(f"{s} Trailing SL (short) moved to ₹{l['trailing_stop']:.2f}")
+
 
 
 def square_off():
