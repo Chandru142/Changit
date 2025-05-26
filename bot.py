@@ -189,13 +189,15 @@ def calculate_total_pl():
 
 def manage_trades():
     global total_realized_pl
+
     for s in stocks:
         l = levels[s]
         ltp = l["latest_ltp"]
+
         if l["done_trading"] or ltp is None:
             continue
-            print(f"{s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']} | Traded: {l['traded']}")
 
+        print(f"{s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']} | Traded: {l['traded']}")
 
         # TRAILING STOP EXIT
         if l["traded"] and l["position"] == "long" and ltp < l["trailing_stop"]:
@@ -221,57 +223,56 @@ def manage_trades():
             continue
 
         # TRADE ENTRY WITH BUFFER
-if not l["traded"] and calculate_total_pl() >= -daily_loss_limit:
-    buffer = 0.2
-    print(f"Checking entry: {s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']}")
-    print(f"Evaluating entry for {s} | LTP: {ltp} > High+Buffer: {l['high'] + buffer}? | LTP < Low-Buffer: {l['low'] - buffer}?")
+        if not l["traded"] and calculate_total_pl() >= -daily_loss_limit:
+            buffer = 0.2
+            print(f"Checking entry: {s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']}")
+            print(f"Evaluating entry for {s} | LTP > High+Buffer: {ltp > l['high'] + buffer} | LTP < Low-Buffer: {ltp < l['low'] - buffer}")
 
-    if ltp > l["high"] + buffer:
-        order_id = place_trade(s, 1)
-        if order_id:
-            entry = confirm_order(order_id) or ltp
-            l.update({
-                "traded": True,
-                "position": "long",
-                "entry_price": entry,
-                "stop_loss": l["low"],
-                "trailing_stop": l["low"],
-                "order_id": order_id
-            })
-            print(f"{s} LONG Entry at ₹{entry}")
+            if ltp > l["high"] + buffer:
+                order_id = place_trade(s, 1)
+                if order_id:
+                    entry = confirm_order(order_id) or ltp
+                    l.update({
+                        "traded": True,
+                        "position": "long",
+                        "entry_price": entry,
+                        "stop_loss": l["low"],
+                        "trailing_stop": l["low"],
+                        "order_id": order_id
+                    })
+                    print(f"{s} LONG Entry at ₹{entry}")
 
-    elif ltp < l["low"] - buffer:
-        order_id = place_trade(s, -1)
-        if order_id:
-            entry = confirm_order(order_id) or ltp
-            l.update({
-                "traded": True,
-                "position": "short",
-                "entry_price": entry,
-                "stop_loss": l["high"],
-                "trailing_stop": l["high"],
-                "order_id": order_id
-            })
-            print(f"{s} SHORT Entry at ₹{entry}")
-
+            elif ltp < l["low"] - buffer:
+                order_id = place_trade(s, -1)
+                if order_id:
+                    entry = confirm_order(order_id) or ltp
+                    l.update({
+                        "traded": True,
+                        "position": "short",
+                        "entry_price": entry,
+                        "stop_loss": l["high"],
+                        "trailing_stop": l["high"],
+                        "order_id": order_id
+                    })
+                    print(f"{s} SHORT Entry at ₹{entry}")
 
         # ADVANCED TRAILING SL
-           elif l["traded"]:
-        if l["position"] == "long":
-            moved = ltp - l["entry_price"]
-            base = l["stop_loss"]
-            new_sl = base + moved
-            if new_sl > l["trailing_stop"]:
-                l["trailing_stop"] = new_sl
-                print(f"{s} Trailing SL (long) moved to ₹{l['trailing_stop']:.2f}")
+        elif l["traded"]:
+            if l["position"] == "long":
+                moved = ltp - l["entry_price"]
+                base = l["stop_loss"]
+                new_sl = base + moved
+                if new_sl > l["trailing_stop"]:
+                    l["trailing_stop"] = new_sl
+                    print(f"{s} Trailing SL (long) moved to ₹{l['trailing_stop']:.2f}")
 
-        elif l["position"] == "short":
-            moved = l["entry_price"] - ltp
-            base = l["stop_loss"]
-            new_sl = base - moved
-            if new_sl < l["trailing_stop"]:
-                l["trailing_stop"] = new_sl
-                print(f"{s} Trailing SL (short) moved to ₹{l['trailing_stop']:.2f}")
+            elif l["position"] == "short":
+                moved = l["entry_price"] - ltp
+                base = l["stop_loss"]
+                new_sl = base - moved
+                if new_sl < l["trailing_stop"]:
+                    l["trailing_stop"] = new_sl
+                    print(f"{s} Trailing SL (short) moved to ₹{l['trailing_stop']:.2f}")
 
 
 
