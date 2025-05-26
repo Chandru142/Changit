@@ -221,38 +221,39 @@ def manage_trades():
             continue
 
         # TRADE ENTRY WITH BUFFER
-        if not l["traded"] and calculate_total_pl() >= -daily_loss_limit:
-            buffer = 0.2
-            print(f"Checking entry: {s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']}")
-print(f"Evaluating entry for {s} | LTP: {ltp} > High+Buffer: {l['high'] + buffer}?")
+if not l["traded"] and calculate_total_pl() >= -daily_loss_limit:
+    buffer = 0.2
+    print(f"Checking entry: {s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']}")
+    print(f"Evaluating entry for {s} | LTP: {ltp} > High+Buffer: {l['high'] + buffer}? | LTP < Low-Buffer: {l['low'] - buffer}?")
 
-            if ltp > l["high"] + buffer:
-                order_id = place_trade(s, 1)
-                if order_id:
-                    entry = confirm_order(order_id) or ltp
-                    l.update({
-                        "traded": True,
-                        "position": "long",
-                        "entry_price": entry,
-                        "stop_loss": l["low"],
-                        "trailing_stop": l["low"],  # will start updating as price moves
-                        "order_id": order_id
-                    })
-                    print(f"{s} LONG Entry at ₹{entry}")
+    if ltp > l["high"] + buffer:
+        order_id = place_trade(s, 1)
+        if order_id:
+            entry = confirm_order(order_id) or ltp
+            l.update({
+                "traded": True,
+                "position": "long",
+                "entry_price": entry,
+                "stop_loss": l["low"],
+                "trailing_stop": l["low"],
+                "order_id": order_id
+            })
+            print(f"{s} LONG Entry at ₹{entry}")
 
-            elif ltp < l["low"] - buffer:
-                order_id = place_trade(s, -1)
-                if order_id:
-                    entry = confirm_order(order_id) or ltp
-                    l.update({
-                        "traded": True,
-                        "position": "short",
-                        "entry_price": entry,
-                        "stop_loss": l["high"],
-                        "trailing_stop": l["high"],
-                        "order_id": order_id
-                    })
-                    print(f"{s} SHORT Entry at ₹{entry}")
+    elif ltp < l["low"] - buffer:
+        order_id = place_trade(s, -1)
+        if order_id:
+            entry = confirm_order(order_id) or ltp
+            l.update({
+                "traded": True,
+                "position": "short",
+                "entry_price": entry,
+                "stop_loss": l["high"],
+                "trailing_stop": l["high"],
+                "order_id": order_id
+            })
+            print(f"{s} SHORT Entry at ₹{entry}")
+
 
         # ADVANCED TRAILING SL
         elif l["traded"]:
