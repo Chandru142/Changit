@@ -111,12 +111,12 @@ def on_connect():
     fyers_data_socket.subscribe(symbols=stocks, data_type="SymbolUpdate")
     fyers_data_socket.keep_running()
 
-def on_message(msg):
-    symbol = msg.get("symbol")
-    ltp = msg.get("ltp")
-    if symbol in levels:
-        levels[symbol]["latest_ltp"] = ltp
-        print(f"LTP {symbol}: {ltp}")
+def onmessage(message):
+    symbol = message['symbol']
+    ltp = float(message['ltp'])
+    ltp_data[symbol] = ltp
+    print(f"LTP received: {symbol} | Price: {ltp}")
+
 
 def on_error(msg):
     print(f"WebSocket error: {msg}")
@@ -193,6 +193,8 @@ def manage_trades():
     for s in stocks:
         l = levels[s]
         ltp = l["latest_ltp"]
+        print(f"Checking {s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']} | Traded: {l['traded']}")
+
 
         if l["done_trading"] or ltp is None:
             continue
