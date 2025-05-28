@@ -3,14 +3,16 @@ import time
 import threading
 import requests
 import json
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta
 from fyers_apiv3 import fyersModel
 from fyers_apiv3.FyersWebsocket import data_ws
+from keep_alive import keep_alive
 
+keep_alive()
 
+# Convert UTC to IST
 def get_ist_now():
-    return datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
-
+    return datetime.utcnow() + timedelta(hours=5, minutes=30)
 
 # Load configuration from config.json
 try:
@@ -31,7 +33,7 @@ fyers = fyersModel.FyersModel(client_id=client_id, token=access_token, is_async=
 print("FYERS client initialized.")
 
 trail_amount = 1
-total_funds = 110
+total_funds = 4190
 daily_loss_limit = 0.05 * total_funds
 levels = {}
 total_realized_pl = 0
@@ -44,16 +46,13 @@ while True:
     print(f"Waiting for market to open... Current IST: {ist.strftime('%H:%M')}")
     time.sleep(60)
 
+# Get last trading day
 def get_last_trading_day():
-    prev = get_ist_now().date() - timedelta(days=1)
-    for _ in range(7):  # Check the last 7 days max
-        if prev.weekday() < 5:  # Mon-Fri are 0 to 4
-            return prev
-        prev -= timedelta(days=1)
-    raise ValueError("Couldn't find a valid trading day within 7 days.")
-
-    
-    try:
+    current = get_ist_now()
+    prev = current - timedelta(days=1)
+    while True:
+        date_str = prev.strftime("%Y-%m-%d")
+        try:
             data = {
                 "symbol": stocks[0],
                 "resolution": "D",
@@ -65,9 +64,9 @@ def get_last_trading_day():
             result = fyers.history(data)
             if result.get("candles"):
                 return date_str
-    except:
+        except:
             pass
-    prev -= timedelta(days=1)
+        prev -= timedelta(days=1)
 
 previous_day = get_last_trading_day()
 print(f"Previous trading day: {previous_day}")
@@ -104,27 +103,19 @@ for symbol in stocks:
         print(f"{symbol} data error: {e}")
         levels[symbol] = None
 
-stocks = [s for s in stocks if levels.get(s) is not None]
+stocks = [s for s in stocks if levels[s] is not None]
 
 def on_connect():
     print("WebSocket Connected")
     fyers_data_socket.subscribe(symbols=stocks, data_type="SymbolUpdate")
     fyers_data_socket.keep_running()
 
-def onmessage(msg):
-    # Safely ignore non-price messages
+def on_message(msg):
     symbol = msg.get("symbol")
     ltp = msg.get("ltp")
-
-    if symbol is None or ltp is None:
-        print("Skipping non-LTP message:", msg)
-        return
-
-    ltp = float(ltp)
-    ltp_data[symbol] = ltp
-    print(f"LTP received: {symbol} | LTP: {ltp}")
-
-
+    if symbol in levels:
+        levels[symbol]["latest_ltp"] = ltp
+        print(f"LTP {symbol}: {ltp}")
 
 def on_error(msg):
     print(f"WebSocket error: {msg}")
@@ -139,7 +130,7 @@ fyers_data_socket = data_ws.FyersDataSocket(
     write_to_file=False,
     reconnect=True,
     on_connect=on_connect,
-    on_message=onmessage,
+    on_message=on_message,
     on_error=on_error,
     on_close=on_close
 )
@@ -197,17 +188,11 @@ def calculate_total_pl():
 
 def manage_trades():
     global total_realized_pl
-
     for s in stocks:
         l = levels[s]
         ltp = l["latest_ltp"]
-        print(f"Checking {s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']} | Traded: {l['traded']}")
-
-
         if l["done_trading"] or ltp is None:
             continue
-
-        print(f"{s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']} | Traded: {l['traded']}")
 
         # TRAILING STOP EXIT
         if l["traded"] and l["position"] == "long" and ltp < l["trailing_stop"]:
@@ -236,7 +221,6 @@ def manage_trades():
         if not l["traded"] and calculate_total_pl() >= -daily_loss_limit:
             buffer = 0.2
             print(f"Checking entry: {s} | LTP: {ltp} | High: {l['high']} | Low: {l['low']}")
-            print(f"Evaluating entry for {s} | LTP > High+Buffer: {ltp > l['high'] + buffer} | LTP < Low-Buffer: {ltp < l['low'] - buffer}")
 
             if ltp > l["high"] + buffer:
                 order_id = place_trade(s, 1)
@@ -247,7 +231,7 @@ def manage_trades():
                         "position": "long",
                         "entry_price": entry,
                         "stop_loss": l["low"],
-                        "trailing_stop": l["low"],
+                        "trailing_stop": l["low"],  # will start updating as price moves
                         "order_id": order_id
                     })
                     print(f"{s} LONG Entry at ₹{entry}")
@@ -283,7 +267,6 @@ def manage_trades():
                 if new_sl < l["trailing_stop"]:
                     l["trailing_stop"] = new_sl
                     print(f"{s} Trailing SL (short) moved to ₹{l['trailing_stop']:.2f}")
-
 
 
 def square_off():
@@ -336,4 +319,3 @@ except KeyboardInterrupt:
 finally:
     fyers_data_socket.unsubscribe(symbols=stocks)
     print("Exiting.")
-
