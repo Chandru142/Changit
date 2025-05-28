@@ -111,11 +111,11 @@ def on_connect():
     fyers_data_socket.subscribe(symbols=stocks, data_type="SymbolUpdate")
     fyers_data_socket.keep_running()
 
-def onmessage(message):
-    symbol = message['symbol']
-    ltp = float(message['ltp'])
+def onmessage(msg):
+    symbol = msg["symbol"]
+    ltp = float(msg["ltp"])
     ltp_data[symbol] = ltp
-    print(f"LTP received: {symbol} | Price: {ltp}")
+    print(f"LTP received: {symbol} | LTP: {ltp}")
 
 
 def on_error(msg):
@@ -131,7 +131,7 @@ fyers_data_socket = data_ws.FyersDataSocket(
     write_to_file=False,
     reconnect=True,
     on_connect=on_connect,
-    on_message=on_message,
+    on_message=onmessage,
     on_error=on_error,
     on_close=on_close
 )
