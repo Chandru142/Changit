@@ -112,10 +112,18 @@ def on_connect():
     fyers_data_socket.keep_running()
 
 def onmessage(msg):
-    symbol = msg["symbol"]
-    ltp = float(msg["ltp"])
+    # Safely ignore non-price messages
+    symbol = msg.get("symbol")
+    ltp = msg.get("ltp")
+
+    if symbol is None or ltp is None:
+        print("Skipping non-LTP message:", msg)
+        return
+
+    ltp = float(ltp)
     ltp_data[symbol] = ltp
     print(f"LTP received: {symbol} | LTP: {ltp}")
+
 
 
 def on_error(msg):
