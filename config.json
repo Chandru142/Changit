@@ -1,6 +1,8 @@
 {
   "stocks": {
-    "NSE:SUZLON-EQ": 1,
+    "NSE:SUZLON-EQ": 3,
+    "NSE:IDEA-EQ": 2,
     "NSE:IOB-EQ": 1
   }
 }
+
